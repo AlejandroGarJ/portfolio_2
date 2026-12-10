@@ -1,0 +1,44 @@
+# Alejandro García · 3D portfolio
+
+My portfolio as a small 3D room: I'm sitting at my desk, and the objects around me open each section.
+
+| Object | Opens |
+| --- | --- |
+| Laptop | Projects (with live demos) |
+| Corkboard | Experience |
+| Bookshelf | Education |
+| Rugby ball | About me + stack |
+| Me (the avatar) | Chat: ask me about my profile |
+
+There is also a **simple view** (plain page, no 3D) that loads by default on phones, on browsers without WebGL, and with `?view=simple`. `?lang=es|en` picks the language.
+
+## Stack
+
+- **React 19 + TypeScript + Vite**
+- **React Three Fiber + drei** (three.js). The whole room is built from primitives in code: no 3D models to download, so the 3D chunk is ~250 KB gzipped and only loads when the 3D view is shown.
+- **Netlify Functions** for the chat (`netlify/functions/chat.mts`), calling **Groq** (OpenAI-compatible API, free tier).
+
+### How the avatar answers
+
+All the portfolio copy lives in [`src/content.ts`](src/content.ts). The chat function turns that same file into the system prompt, so the page and the avatar can never disagree. It is only a few KB, so it goes in the prompt whole: a retrieval step (RAG) would add latency and moving parts for no gain at this size. (For a real RAG with hybrid search and evals, see [rugby-laws-rag](https://github.com/AlejandroGarJ/rugby-laws-rag).)
+
+Guardrails: answers only from the profile, replies in the visitor's language, short answers, the last 8 messages max (600 chars each), and a best-effort per-IP rate limit. The API key never reaches the browser.
+
+## Run locally
+
+```bash
+npm install
+npm run dev            # 3D site at http://localhost:5173 (chat needs the function, see below)
+npx netlify dev        # site + /api/chat, with GROQ_API_KEY in your env or a .env file
+```
+
+## Deploy (Netlify, free)
+
+1. New site from this repo. Build settings come from `netlify.toml`.
+2. Environment variables: `GROQ_API_KEY` (required), `GROQ_MODEL` (optional, default `openai/gpt-oss-20b`), `RATE_LIMIT_PER_HOUR` (optional, default 20).
+
+## Customising
+
+- Text: `src/content.ts` (Spanish and English).
+- Avatar look (skin, hair, beard, glasses, clothes): `look` in `src/scene/Avatar.tsx`.
+- Camera position for each object: `src/scene/focus.ts`.
