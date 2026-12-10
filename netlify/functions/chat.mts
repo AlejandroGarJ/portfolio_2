@@ -6,6 +6,8 @@ import type { Config, Context } from '@netlify/functions'
 import { about, education, experience, profile, projects, skills } from '../../src/content'
 
 const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b'
+// Each Groq model has its own daily quota: if MODEL's runs out, answer with this one.
+const FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL ?? 'qwen/qwen3.8-27b'
 const MAX_PER_HOUR = Number(process.env.RATE_LIMIT_PER_HOUR || 20)
 const hits = new Map<string, number[]>() // best effort: per warm instance
 
@@ -49,6 +51,24 @@ Rules:
 PROFILE:
 ${knowledge()}`
 
+// Opening questions (the suggested ones above all) repeat a lot: answer them from
+// memory without calling Groq. Best effort: lives while the function instance is warm.
+const cache = new Map<string, string>()
+const CACHE_MAX = 200
+const cacheKey = (q: string) => q.toLowerCase().replace(/\s+/g, ' ').replace(/[¿?¡!.\s]+$|^[¿¡\s]+/g, '')
+
+function groqBody(model: string, messages: { role: string; content: string }[]) {
+  return JSON.stringify({
+    model,
+    messages: [{ role: 'system', content: SYSTEM }, ...messages],
+    temperature: 0.3,
+    max_completion_tokens: 700,
+    // gpt-oss models reason first; keep it short so the answer fits. Qwen: no thinking.
+    ...(model.includes('gpt-oss') ? { reasoning_effort: 'low', include_reasoning: false } : {}),
+    ...(model.includes('qwen3') ? { reasoning_effort: 'none' } : {}),
+  })
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
@@ -73,22 +93,26 @@ export default async (req: Request, context: Context) => {
   }
   const messages = (body.messages || [])
     .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-    .slice(-8)
+    .slice(-6) // the last 3 exchanges are enough context for a follow-up
     .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }))
   if (!messages.length || messages[messages.length - 1].role !== 'user') return json({ error: 'Bad request' }, 400)
 
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [{ role: 'system', content: SYSTEM }, ...messages],
-      temperature: 0.3,
-      max_completion_tokens: 1024,
-      // gpt-oss models reason first; keep it short so the answer fits.
-      ...(MODEL.includes('gpt-oss') ? { reasoning_effort: 'low', include_reasoning: false } : {}),
-    }),
-  })
+  const firstQuestion = messages.length === 1 ? cacheKey(messages[0].content) : ''
+  const cached = firstQuestion && cache.get(firstQuestion)
+  if (cached) return json({ answer: cached })
+
+  const call = (model: string) =>
+    fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: groqBody(model, messages),
+    })
+  let res = await call(MODEL)
+  if (res.status === 429 && FALLBACK_MODEL && FALLBACK_MODEL !== MODEL) {
+    const detail = await res.text()
+    if (/per day|\((?:TPD|RPD)\)/i.test(detail)) res = await call(FALLBACK_MODEL)
+    else res = new Response(detail, { status: 429 })
+  }
   if (!res.ok) {
     console.error('Groq error', res.status, await res.text())
     return json({ error: res.status === 429 ? 'Too many questions for now, try again in a while.' : 'Upstream error' }, 502)
@@ -96,6 +120,10 @@ export default async (req: Request, context: Context) => {
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] }
   const answer = data.choices?.[0]?.message?.content?.trim()
   if (!answer) return json({ error: 'Empty answer' }, 502)
+  if (firstQuestion) {
+    cache.set(firstQuestion, answer)
+    if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!)
+  }
   return json({ answer })
 }
 

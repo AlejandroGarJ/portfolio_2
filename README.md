@@ -35,7 +35,7 @@ npx netlify dev        # site + /api/chat, with GROQ_API_KEY in your env or a .e
 ## Deploy (Netlify, free)
 
 1. New site from this repo. Build settings come from `netlify.toml`.
-2. Environment variables: `GROQ_API_KEY` (required), `GROQ_MODEL` (optional, default `openai/gpt-oss-20b`), `RATE_LIMIT_PER_HOUR` (optional, default 20).
+2. Environment variables: `GROQ_API_KEY` (required), `GROQ_MODEL` (optional, default `openai/gpt-oss-20b`), `GROQ_FALLBACK_MODEL` (optional, default `qwen/qwen3.8-27b`, used when the main model's daily Groq quota runs out; empty to disable), `RATE_LIMIT_PER_HOUR` (optional, default 20). Repeated opening questions are answered from an in-memory cache, so they cost no tokens.
 
 ## Customising
 
