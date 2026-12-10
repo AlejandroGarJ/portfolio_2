@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { profile, ui, type Lang } from './content'
 import type { Focus } from './scene/focus'
 import { SimpleView } from './ui/SimpleView'
@@ -47,6 +47,7 @@ export default function App() {
   }, [lang, view])
 
   const close = useCallback(() => setFocus(null), [])
+  const closeOnClick = useRef(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close()
@@ -94,8 +95,13 @@ export default function App() {
           <div
             className="stage"
             // With something open, a click anywhere on the room (not on the open content) goes back.
-            onClick={(e) => {
-              if (focus && e.target instanceof HTMLCanvasElement) close()
+            // Decide on pointer down: the click that opens an object must not also close it.
+            onPointerDown={(e) => {
+              closeOnClick.current = focus !== null && e.target instanceof HTMLCanvasElement
+            }}
+            onClick={() => {
+              if (closeOnClick.current) close()
+              closeOnClick.current = false
             }}
           >
             <Suspense fallback={null}>
