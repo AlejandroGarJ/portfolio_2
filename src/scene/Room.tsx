@@ -1,10 +1,15 @@
 import { useMemo, useState } from 'react'
-import { RoundedBox } from '@react-three/drei'
+import { Html, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { Block } from './parts'
 import { Avatar } from './Avatar'
 import { Interactive } from './Interactive'
 import type { Focus } from './focus'
+import { Surface } from './Surface'
+import { AboutPoster, CorkNotes, Diploma, ProjectsScreen } from './surfaces'
+import { ParrotCage } from './Parrot'
+import { Chat } from '../ui/Chat'
+import { ui, type Lang } from '../content'
 
 const GREEN = '#32c870'
 const WALL = '#eceae4'
@@ -12,86 +17,119 @@ const WOOD = '#b48a62'
 const BLACK = '#161616'
 
 interface Props {
+  lang: Lang
   focus: Focus | null
+  /** The focused object once the camera has finished flying to it. */
+  arrived: Focus | null
   labels: Record<Focus, string>
-  chatHint: string
   onSelect: (f: Focus) => void
 }
 
-export function Room({ focus, labels, chatHint, onSelect }: Props) {
+export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
   const [avatarHover, setAvatarHover] = useState(false)
+  const show = (f: Focus) => arrived === f && focus === f
   return (
     <group>
       <Shell />
       <Window />
       <Rug />
       <Plant position={[2.45, 0, -2.45]} />
-      <Poster />
 
       {/* Desk against the left wall */}
       <Desk />
-      <Monitor />
       <Keyboard />
       <DeskLamp />
+      <group position={[-2.5, 0.775, 0.62]} rotation={[0, Math.PI / 2 - 0.35, 0]}>
+        <Laptop />
+      </group>
 
-      {/* Laptop → projects */}
+      {/* Monitor → projects, shown on the screen itself */}
       <Interactive
         label={labels.projects}
-        position={[-2.5, 0.775, 0.5]}
-        rotation={[0, Math.PI / 2 - 0.35, 0]}
-        markerOffset={[0, 0.5, 0]}
+        position={[-2.8, 0.775, -0.3]}
+        rotation={[0, Math.PI / 2, 0]}
+        markerOffset={[0, 0.95, 0]}
         active={focus === 'projects'}
         onSelect={() => onSelect('projects')}
       >
-        <Laptop />
+        <Monitor lang={lang} showContent={show('projects')} />
       </Interactive>
 
-      {/* Chair + avatar → chat */}
+      {/* Me, typing. Turns around when you hover. */}
       <Chair />
-      <Interactive
-        label={chatHint}
+      <group
         position={[-1.62, 0, -0.3]}
         rotation={[0, Math.PI / 2, 0]}
-        markerOffset={[0, 1.65, 0]}
-        active={focus === 'chat'}
-        onSelect={() => onSelect('chat')}
-        onHoverChange={setAvatarHover}
+        onPointerOver={(e) => {
+          e.stopPropagation()
+          setAvatarHover(true)
+        }}
+        onPointerOut={() => setAvatarHover(false)}
       >
-        <Avatar attentive={avatarHover || focus === 'chat'} />
-      </Interactive>
+        <Avatar attentive={avatarHover && !focus} />
+      </group>
 
-      {/* Bookshelf → education */}
+      {/* Bookshelf → education, on diplomas standing on the shelves */}
       <Interactive
         label={labels.education}
         position={[-0.55, 0, -2.78]}
-        markerOffset={[0, 2.25, 0]}
+        markerOffset={[0, 2.3, 0]}
         active={focus === 'education'}
         onSelect={() => onSelect('education')}
       >
-        <Bookshelf />
+        <Bookshelf lang={lang} showContent={show('education')} />
       </Interactive>
 
-      {/* Corkboard → experience */}
+      {/* Corkboard → experience, as pinned notes */}
       <Interactive
         label={labels.experience}
         position={[1.45, 1.65, -2.96]}
-        markerOffset={[0, 0.75, 0.1]}
+        markerOffset={[0, 0.72, 0.1]}
         active={focus === 'experience'}
         onSelect={() => onSelect('experience')}
       >
-        <Corkboard />
+        <Corkboard lang={lang} showContent={show('experience')} />
       </Interactive>
 
-      {/* Rugby ball on its stand → about */}
+      {/* Rugby ball and the poster → about me, written on the poster */}
       <Interactive
         label={labels.about}
         position={[1.35, 0, 0.55]}
-        markerOffset={[0, 0.75, 0]}
+        markerOffset={[0, 0.95, 0]}
         active={focus === 'about'}
         onSelect={() => onSelect('about')}
       >
         <RugbyBall />
       </Interactive>
+      <Interactive
+        label={labels.about}
+        position={[-2.98, 1.75, -2.1]}
+        rotation={[0, Math.PI / 2, 0]}
+        markerOffset={[0, 0.85, 0.1]}
+        active={focus === 'about'}
+        onSelect={() => onSelect('about')}
+      >
+        <Poster lang={lang} showContent={show('about')} />
+      </Interactive>
+
+      {/* Byte the parrot → chat */}
+      <Interactive
+        label={labels.chat}
+        position={[2.3, 0, -1.25]}
+        markerOffset={[0, 1.95, 0]}
+        active={focus === 'chat'}
+        onSelect={() => onSelect('chat')}
+      >
+        <ParrotCage talking={focus === 'chat'} />
+      </Interactive>
+      {show('chat') && (
+        <Html position={[1.95, 1.5, -1.25]} zIndexRange={[5, 0]} className="bubble-anchor">
+          <div className="speech" onPointerDown={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()}>
+            <div className="speech-head">{ui[lang].parrotName}</div>
+            <Chat lang={lang} />
+          </div>
+        </Html>
+      )}
     </group>
   )
 }
@@ -187,19 +225,22 @@ function Desk() {
   )
 }
 
-function Monitor() {
+function Monitor({ lang, showContent }: { lang: Lang; showContent: boolean }) {
   const texture = useCodeTexture()
   return (
-    <group position={[-2.78, 0.775, -0.3]} rotation={[0, Math.PI / 2, 0]}>
-      <Block size={[0.25, 0.02, 0.18]} position={[0, 0.01, 0]} color={BLACK} metalness={0.5} roughness={0.4} />
-      <Block size={[0.05, 0.3, 0.04]} position={[0, 0.17, 0.02]} color={BLACK} metalness={0.5} roughness={0.4} />
-      <RoundedBox args={[1.0, 0.58, 0.04]} radius={0.01} position={[0, 0.5, 0]} castShadow>
+    <group>
+      <Block size={[0.3, 0.02, 0.2]} position={[0, 0.01, 0]} color={BLACK} metalness={0.5} roughness={0.4} />
+      <Block size={[0.06, 0.3, 0.04]} position={[0, 0.17, -0.02]} color={BLACK} metalness={0.5} roughness={0.4} />
+      <RoundedBox args={[1.3, 0.67, 0.04]} radius={0.012} position={[0, 0.51, 0]} castShadow>
         <meshStandardMaterial color={BLACK} roughness={0.5} />
       </RoundedBox>
-      <mesh position={[0, 0.5, 0.021]}>
-        <planeGeometry args={[0.95, 0.53]} />
+      <mesh position={[0, 0.51, 0.021]}>
+        <planeGeometry args={[1.25, 0.62]} />
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
+      <Surface position={[0, 0.51, 0.023]} width={1250} height={620} visible={showContent}>
+        <ProjectsScreen lang={lang} />
+      </Surface>
     </group>
   )
 }
@@ -318,7 +359,7 @@ function Chair() {
   )
 }
 
-function Bookshelf() {
+function Bookshelf({ lang, showContent }: { lang: Lang; showContent: boolean }) {
   const books = useMemo(() => {
     const palette = ['#161616', '#32c870', '#f4f4f2', '#2f3542', '#d7d7d2', '#1f7a4a']
     const out: { x: number; y: number; h: number; w: number; c: string; tilt: number }[] = []
@@ -350,13 +391,32 @@ function Bookshelf() {
       {books.map((b, i) => (
         <Block
           key={i}
-          size={[b.w, b.h, 0.24]}
-          position={[b.x, b.y + b.h / 2, 0.02]}
+          size={[b.w, b.h, 0.2]}
+          position={[b.x, b.y + b.h / 2, -0.05]}
           rotation={[0, 0, b.tilt]}
           color={b.c}
           roughness={0.9}
         />
       ))}
+      {/* A diploma leaning on each of the three upper shelves */}
+      {[0, 1, 2].map((i) => {
+        const y = 1.52 - i * 0.55 + 0.23
+        return (
+          <group key={i} position={[0, y, 0.1]} rotation={[-0.06, 0, 0]}>
+            <Block size={[0.86, 0.44, 0.02]} color={BLACK} />
+            <Block size={[0.8, 0.38, 0.004]} position={[0, 0, 0.011]} color="#fbfaf6" />
+            <Block size={[0.4, 0.02, 0.002]} position={[0, 0.08, 0.014]} color="#c9c6bd" />
+            <Block size={[0.55, 0.015, 0.002]} position={[0, 0.0, 0.014]} color="#dedbd2" />
+            <mesh position={[0.3, -0.11, 0.015]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.035, 0.035, 0.004, 20]} />
+              <meshStandardMaterial color={GREEN} />
+            </mesh>
+            <Surface position={[0, 0, 0.016]} width={800} height={380} visible={showContent}>
+              <Diploma lang={lang} index={i} />
+            </Surface>
+          </group>
+        )
+      })}
       {/* Graduation cap on the top shelf */}
       <group position={[0.2, 2.1, 0.02]} rotation={[0, 0.5, 0]}>
         <Block size={[0.22, 0.012, 0.22]} position={[0, 0.07, 0]} color={BLACK} />
@@ -366,46 +426,45 @@ function Bookshelf() {
         </mesh>
         <Block size={[0.01, 0.08, 0.01]} position={[0.1, 0.035, 0.1]} color={GREEN} />
       </group>
-      {/* Little B2 certificate frame */}
-      <group position={[-0.35, 2.06, 0]}>
-        <Block size={[0.24, 0.18, 0.02]} position={[0, 0.1, 0]} rotation={[-0.15, 0, 0]} color={BLACK} />
-        <Block size={[0.2, 0.14, 0.005]} position={[0, 0.1, 0.012]} rotation={[-0.15, 0, 0]} color="#ffffff" />
-      </group>
     </group>
   )
 }
 
-function Corkboard() {
+function Corkboard({ lang, showContent }: { lang: Lang; showContent: boolean }) {
   const notes = [
-    { p: [-0.42, 0.2], c: '#ffffff', r: 0.05, w: 0.36, h: 0.26 },
-    { p: [0.05, 0.22], c: GREEN, r: -0.04, w: 0.3, h: 0.3 },
-    { p: [0.45, 0.12], c: '#ffffff', r: 0.08, w: 0.26, h: 0.3 },
-    { p: [-0.3, -0.22], c: '#f4f4f2', r: -0.06, w: 0.3, h: 0.22 },
-    { p: [0.2, -0.2], c: '#161616', r: 0.03, w: 0.36, h: 0.24 },
+    { p: [-0.55, 0.22], c: '#161616', r: 0.05, w: 0.36, h: 0.26 },
+    { p: [-0.1, 0.24], c: '#ffffff', r: -0.04, w: 0.3, h: 0.3 },
+    { p: [0.3, 0.2], c: GREEN, r: 0.08, w: 0.3, h: 0.3 },
+    { p: [0.62, 0.18], c: '#ffffff', r: -0.05, w: 0.26, h: 0.3 },
+    { p: [-0.45, -0.24], c: '#f4f1e8', r: -0.06, w: 0.34, h: 0.26 },
+    { p: [0.0, -0.22], c: '#ffffff', r: 0.03, w: 0.3, h: 0.28 },
+    { p: [0.45, -0.24], c: '#161616', r: -0.03, w: 0.36, h: 0.26 },
   ] as const
   return (
     <group>
-      <Block size={[1.4, 0.95, 0.04]} color={BLACK} />
-      <Block size={[1.32, 0.87, 0.03]} position={[0, 0, 0.01]} color="#c49a6c" roughness={1} />
-      {notes.map((n, i) => (
-        <group key={i} position={[n.p[0], n.p[1], 0.03]} rotation={[0, 0, n.r]}>
-          <Block size={[n.w, n.h, 0.005]} color={n.c} />
-          {[0, 1, 2].map((l) => (
-            <Block
-              key={l}
-              size={[n.w * (0.7 - l * 0.12), 0.015, 0.002]}
-              position={[0, n.h / 2 - 0.07 - l * 0.045, 0.004]}
-              color={n.c === '#161616' || n.c === GREEN ? '#ffffff' : '#9a9a9a'}
-            />
-          ))}
-          <mesh position={[0, n.h / 2 - 0.025, 0.012]}>
-            <sphereGeometry args={[0.014, 8, 6]} />
-            <meshStandardMaterial color={i % 2 ? '#e94c4c' : GREEN} />
-          </mesh>
-        </group>
-      ))}
-      {/* String connecting the notes, like a career timeline */}
-      <Block size={[0.9, 0.005, 0.003]} position={[0.02, 0.32, 0.045]} rotation={[0, 0, -0.05]} color="#e94c4c" />
+      <Block size={[1.7, 1.06, 0.04]} color={BLACK} />
+      <Block size={[1.62, 0.98, 0.03]} position={[0, 0, 0.01]} color="#c49a6c" roughness={1} />
+      {!showContent &&
+        notes.map((n, i) => (
+          <group key={i} position={[n.p[0], n.p[1], 0.03]} rotation={[0, 0, n.r]}>
+            <Block size={[n.w, n.h, 0.005]} color={n.c} />
+            {[0, 1, 2].map((l) => (
+              <Block
+                key={l}
+                size={[n.w * (0.7 - l * 0.12), 0.015, 0.002]}
+                position={[0, n.h / 2 - 0.07 - l * 0.045, 0.004]}
+                color={n.c === '#161616' || n.c === GREEN ? '#ffffff' : '#9a9a9a'}
+              />
+            ))}
+            <mesh position={[0, n.h / 2 - 0.025, 0.012]}>
+              <sphereGeometry args={[0.014, 8, 6]} />
+              <meshStandardMaterial color={i % 2 ? '#e94c4c' : GREEN} />
+            </mesh>
+          </group>
+        ))}
+      <Surface position={[0, 0, 0.03]} width={1620} height={980} visible={showContent}>
+        <CorkNotes lang={lang} />
+      </Surface>
     </group>
   )
 }
@@ -473,19 +532,26 @@ function Plant({ position }: { position: [number, number, number] }) {
   )
 }
 
-function Poster() {
+function Poster({ lang, showContent }: { lang: Lang; showContent: boolean }) {
   return (
-    <group position={[-2.98, 1.95, -1.6]} rotation={[0, Math.PI / 2, 0]}>
-      <Block size={[0.7, 0.95, 0.03]} color={BLACK} />
-      <mesh position={[0, 0, 0.02]}>
-        <planeGeometry args={[0.6, 0.85]} />
+    <group>
+      <Block size={[1.26, 1.5, 0.03]} color={BLACK} />
+      <mesh position={[0, 0, 0.017]}>
+        <planeGeometry args={[1.18, 1.42]} />
         <meshStandardMaterial color="#111" />
       </mesh>
-      {/* Abstract rugby posts in green */}
-      <Block size={[0.03, 0.55, 0.01]} position={[-0.12, 0.05, 0.03]} color={GREEN} />
-      <Block size={[0.03, 0.55, 0.01]} position={[0.12, 0.05, 0.03]} color={GREEN} />
-      <Block size={[0.27, 0.03, 0.01]} position={[0, -0.08, 0.03]} color={GREEN} />
-      <Block size={[0.4, 0.02, 0.01]} position={[0, -0.32, 0.03]} color="#ffffff" />
+      {!showContent && (
+        <group>
+          {/* Abstract rugby posts in green while nobody is reading it */}
+          <Block size={[0.04, 0.8, 0.01]} position={[-0.18, 0.1, 0.025]} color={GREEN} />
+          <Block size={[0.04, 0.8, 0.01]} position={[0.18, 0.1, 0.025]} color={GREEN} />
+          <Block size={[0.4, 0.04, 0.01]} position={[0, -0.1, 0.025]} color={GREEN} />
+          <Block size={[0.6, 0.03, 0.01]} position={[0, -0.5, 0.025]} color="#ffffff" />
+        </group>
+      )}
+      <Surface position={[0, 0, 0.02]} width={1180} height={1420} visible={showContent}>
+        <AboutPoster lang={lang} />
+      </Surface>
     </group>
   )
 }

@@ -85,7 +85,7 @@ export function Chat({ lang }: { lang: Lang }) {
           {t.chatSend}
         </button>
       </form>
-      <p className="note">{t.chatNote}</p>
+      <p className="chat-note">{t.chatNote}</p>
     </div>
   )
 }

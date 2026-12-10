@@ -1,14 +1,14 @@
 # Alejandro García · 3D portfolio
 
-My portfolio as a small 3D room: I'm sitting at my desk, and the objects around me open each section.
+My portfolio as a small 3D room. I'm sitting at my desk, and each object holds a part of my profile: click it and the camera flies to it, and the content appears on the object itself (real HTML laid on the 3D surface, so links work).
 
-| Object | Opens |
+| Object | What's on it |
 | --- | --- |
-| Laptop | Projects (with live demos) |
-| Corkboard | Experience |
-| Bookshelf | Education |
-| Rugby ball | About me + stack |
-| Me (the avatar) | Chat: ask me about my profile |
+| Monitor | Projects, as a little app with live demos and code links |
+| Corkboard | Experience, as pinned notes |
+| Bookshelf | Education, as diplomas on the shelves |
+| Poster (or the rugby ball) | About me + stack |
+| Byte, the parrot in the cage | Chat: he only repeats what I taught him about me |
 
 There is also a **simple view** (plain page, no 3D) that loads by default on phones, on browsers without WebGL, and with `?view=simple`. `?lang=es|en` picks the language.
 
@@ -18,9 +18,9 @@ There is also a **simple view** (plain page, no 3D) that loads by default on pho
 - **React Three Fiber + drei** (three.js). The whole room is built from primitives in code: no 3D models to download, so the 3D chunk is ~250 KB gzipped and only loads when the 3D view is shown.
 - **Netlify Functions** for the chat (`netlify/functions/chat.mts`), calling **Groq** (OpenAI-compatible API, free tier).
 
-### How the avatar answers
+### How Byte the parrot answers
 
-All the portfolio copy lives in [`src/content.ts`](src/content.ts). The chat function turns that same file into the system prompt, so the page and the avatar can never disagree. It is only a few KB, so it goes in the prompt whole: a retrieval step (RAG) would add latency and moving parts for no gain at this size. (For a real RAG with hybrid search and evals, see [rugby-laws-rag](https://github.com/AlejandroGarJ/rugby-laws-rag).)
+All the portfolio copy lives in [`src/content.ts`](src/content.ts). The chat function turns that same file into the system prompt, so the room and the parrot can never disagree. It is only a few KB, so it goes in the prompt whole: a retrieval step (RAG) would add latency and moving parts for no gain at this size. (For a real RAG with hybrid search and evals, see [rugby-laws-rag](https://github.com/AlejandroGarJ/rugby-laws-rag).)
 
 Guardrails: answers only from the profile, replies in the visitor's language, short answers, the last 8 messages max (600 chars each), and a best-effort per-IP rate limit. The API key never reaches the browser.
 
@@ -41,4 +41,5 @@ npx netlify dev        # site + /api/chat, with GROQ_API_KEY in your env or a .e
 
 - Text: `src/content.ts` (Spanish and English).
 - Avatar look (skin, hair, beard, glasses, clothes): `look` in `src/scene/Avatar.tsx`.
+- What appears on each object: `src/scene/surfaces.tsx` (1 CSS px = 1 mm in the room, see `src/scene/Surface.tsx`).
 - Camera position for each object: `src/scene/focus.ts`.

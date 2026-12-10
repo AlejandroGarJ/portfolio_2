@@ -1,14 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { profile, ui, type Lang } from './content'
 import type { Focus } from './scene/focus'
-import { Panel } from './ui/Panel'
 import { SimpleView } from './ui/SimpleView'
 import { ContactLinks } from './ui/Sections'
 
 // three.js only downloads when the 3D view is actually shown.
 const Scene = lazy(() => import('./scene/Scene').then((m) => ({ default: m.Scene })))
-
-const PANEL_WIDTH = 460
 
 function hasWebGL() {
   try {
@@ -49,6 +46,13 @@ export default function App() {
   }, [lang, view])
 
   const close = useCallback(() => setFocus(null), [])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [close])
   const labels: Record<Focus, string> = { ...t.sections, chat: t.chat }
 
   return (
@@ -88,14 +92,7 @@ export default function App() {
         <>
           <div className="stage">
             <Suspense fallback={null}>
-              <Scene
-                focus={focus}
-                labels={labels}
-                chatHint={t.chat}
-                onSelect={setFocus}
-                panelWidth={PANEL_WIDTH}
-                onReady={() => setReady(true)}
-              />
+              <Scene lang={lang} focus={focus} labels={labels} onSelect={setFocus} onReady={() => setReady(true)} />
             </Suspense>
           </div>
           {!ready && (
@@ -115,7 +112,11 @@ export default function App() {
               ))}
             </div>
           </nav>
-          {focus && <Panel focus={focus} lang={lang} onClose={close} />}
+          {focus && (
+            <button className="btn back-btn" onClick={close}>
+              ← {t.back}
+            </button>
+          )}
         </>
       )}
     </div>
