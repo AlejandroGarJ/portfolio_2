@@ -47,12 +47,12 @@ export const profile = {
 export const about: Record<Lang, string[]> = {
   es: [
     'Soy desarrollador de software en Madrid. Llevo más de dos años construyendo aplicaciones web enterprise con Angular, TypeScript, NestJS, Java EE y bases de datos SQL y NoSQL.',
-    'Me interesa sobre todo la IA aplicada: trabajo a diario con LLMs mediante desarrollo spec-driven (la especificación manda y Claude genera, revisa y valida código y tests contra ella) y he participado en un asistente que convierte lenguaje natural en consultas a base de datos.',
+    'Me interesa sobre todo la IA aplicada: trabajo a diario con LLMs mediante desarrollo spec-driven (la especificación manda y Claude genera, revisa y valida código y tests contra ella) y en el trabajo desarrollo Arbomap, una app de gestión urbana que incluye un asistente que convierte lenguaje natural en consultas a base de datos.',
     'Fuera del código juego al rugby: fui deportista de alto rendimiento en el programa de la Comunidad de Madrid y subcampeón de España. De ahí sale uno de mis proyectos, un RAG sobre el reglamento.',
   ],
   en: [
     "I'm a software developer based in Madrid. For over two years I've been building enterprise web applications with Angular, TypeScript, NestJS, Java EE and SQL/NoSQL databases.",
-    "Applied AI is what drives me: I work with LLMs every day through spec-driven development (the spec is the source of truth and Claude generates, reviews and validates code and tests against it), and I've contributed to an assistant that turns natural language into database queries.",
+    "Applied AI is what drives me: I work with LLMs every day through spec-driven development (the spec is the source of truth and Claude generates, reviews and validates code and tests against it), and at work I build Arbomap, an urban management app that includes an assistant turning natural language into database queries.",
     "Away from the keyboard I play rugby: I was a high-performance athlete in the Community of Madrid programme and a Spanish national runner-up. That's where one of my projects comes from, a RAG over the Laws of the Game.",
   ],
 }
@@ -64,23 +64,23 @@ export const experience: Job[] = [
     period: { es: 'Dic 2024 – actualidad', en: 'Dec 2024 – present' },
     place: { es: 'Remoto', en: 'Remote' },
     summary: {
-      es: 'Frontend en Angular y TypeScript para una plataforma geoespacial y una app enterprise de seguros, que migré de AngularJS. Participo en un asistente NL-to-SQL y desarrollo spec-driven con IA (Claude).',
-      en: 'Angular and TypeScript frontend for a geospatial platform and an enterprise insurance app, which I migrated from AngularJS. I contribute to an NL-to-SQL assistant and do AI spec-driven development (Claude).',
+      es: 'Ingeniería de software de Arbomap, una app de gestión urbana: Angular, NestJS y datos geoespaciales, incluido su asistente con IA que pasa lenguaje natural a SQL. Antes migré de AngularJS a Angular una app enterprise de seguros.',
+      en: 'Software engineering on Arbomap, an urban management app: Angular, NestJS and geospatial data, including its AI assistant that turns natural language into SQL. Before that, I migrated an enterprise insurance app from AngularJS to Angular.',
     },
     points: {
       es: [
-        'Participación en un asistente conversacional que traduce lenguaje natural a consultas de base de datos (NL-to-SQL).',
+        'Ingeniería de software en Arbomap, una aplicación de gestión urbana. Desarrollo funcionalidades de principio a fin en Angular y TypeScript, con backend NestJS + MongoDB y datos geoespaciales.',
+        'El asistente conversacional con IA de Arbomap, que traduce lenguaje natural a consultas de base de datos (NL-to-SQL), es una parte del producto en la que también participo.',
         'Desarrollo spec-driven con IA: uso Claude para generar, revisar y validar código y tests contra la especificación.',
-        'Funcionalidades nuevas desde cero en Angular y TypeScript para una plataforma de datos geoespaciales: visualización de datos complejos y formularios dinámicos de evaluación de riesgos.',
-        'Integración de APIs REST con un backend NestJS + MongoDB, con CI/CD, Git y Docker.',
-        'Migré por iniciativa propia el núcleo de una aplicación crítica del sector seguros de AngularJS a Angular moderno, eliminando deuda técnica heredada. Servicios en Java EE y SQL.',
+        'Interfaces complejas: visualización de datos y formularios dinámicos de evaluación de riesgos. CI/CD, Git y Docker.',
+        'Antes, en una aplicación crítica del sector seguros, migré por iniciativa propia su núcleo de AngularJS a Angular moderno, eliminando deuda técnica heredada. Servicios en Java EE y SQL.',
       ],
       en: [
-        'Contributed to a conversational assistant that translates natural language into database queries (NL-to-SQL).',
+        "Software engineering on Arbomap, an urban management application. I build features end to end in Angular and TypeScript, with a NestJS + MongoDB backend and geospatial data.",
+        "Arbomap's AI conversational assistant, which translates natural language into database queries (NL-to-SQL), is one part of the product that I also work on.",
         'AI spec-driven development: I use Claude to generate, review and validate code and tests against the specification.',
-        'New features from scratch in Angular and TypeScript for a geospatial data platform: complex data visualisation and dynamic risk-assessment forms.',
-        'REST API integration with a NestJS + MongoDB backend, using CI/CD, Git and Docker.',
-        'On my own initiative, migrated the core of a business-critical insurance application from AngularJS to modern Angular, removing legacy technical debt. Java EE and SQL services.',
+        'Complex UIs: data visualisation and dynamic risk-assessment forms. CI/CD, Git and Docker.',
+        'Before that, on a business-critical insurance application, I migrated its core from AngularJS to modern Angular on my own initiative, removing legacy technical debt. Java EE and SQL services.',
       ],
     },
   },
