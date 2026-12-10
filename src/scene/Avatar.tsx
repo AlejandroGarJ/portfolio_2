@@ -19,11 +19,12 @@ export const look = {
  * Seated low-poly avatar, built facing -Z. Hands rest on the keyboard and
  * type; when `attentive` is true the head turns to the viewer.
  */
-export function Avatar({ attentive }: { attentive: boolean }) {
+export function Avatar({ attentive, talking = false }: { attentive: boolean; talking?: boolean }) {
   const head = useRef<THREE.Group>(null)
   const leftForearm = useRef<THREE.Group>(null)
   const rightForearm = useRef<THREE.Group>(null)
   const torso = useRef<THREE.Group>(null)
+  const mouth = useRef<THREE.Mesh>(null)
 
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime
@@ -31,6 +32,7 @@ export function Avatar({ attentive }: { attentive: boolean }) {
     const typing = Math.sin(t * 0.7) > -0.4 && !attentive ? 1 : 0
     if (leftForearm.current) leftForearm.current.rotation.x = typing * Math.max(0, Math.sin(t * 17)) * 0.08
     if (rightForearm.current) rightForearm.current.rotation.x = typing * Math.max(0, Math.sin(t * 15 + 1.3)) * 0.08
+    if (mouth.current) mouth.current.scale.y = talking ? 0.4 + Math.abs(Math.sin(t * 9) * Math.sin(t * 2.3)) * 1.4 : 0.35
     if (torso.current) torso.current.position.y = Math.sin(t * 1.6) * 0.004 // breathing
     if (head.current) {
       const targetY = attentive ? 0.9 : Math.sin(t * 0.35) * 0.12
@@ -111,6 +113,11 @@ export function Avatar({ attentive }: { attentive: boolean }) {
               <meshStandardMaterial color="#111" roughness={0.3} />
             </mesh>
           ))}
+          {/* Mouth (opens and closes when talking) */}
+          <mesh ref={mouth} position={[0, -0.06, -0.118]} scale={[1, 0.35, 0.5]}>
+            <sphereGeometry args={[0.022, 12, 8]} />
+            <meshStandardMaterial color="#5a1f1f" roughness={0.6} />
+          </mesh>
           {/* Nose and ears */}
           <mesh position={[0, -0.025, -0.132]}>
             <sphereGeometry args={[0.018, 8, 6]} />

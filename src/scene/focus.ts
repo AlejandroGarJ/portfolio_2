@@ -17,8 +17,8 @@ export const views: Record<Focus, View> = {
   projects: { target: [-2.778, 1.285, -0.3], normal: [1, 0.22, 0], width: 1.32, height: 0.7 },
   experience: { target: [1.45, 1.65, -2.93], normal: [0, 0, 1], width: 1.75, height: 1.1 },
   education: { target: [-0.55, 1.22, -2.68], normal: [0, 0.05, 1], width: 1.5, height: 1.7 },
-  about: { target: [-2.96, 1.75, -2.1], normal: [1, 0, 0], width: 1.3, height: 1.55 },
-  chat: { target: [1.85, 1.5, -1.25], normal: [0.15, 0.12, 1], width: 1.9, height: 1.1 },
+  about: { target: [-1.15, 1.2, -0.2], normal: [-1.25, 0.3, 2.1], width: 2.7, height: 1.55 },
+  chat: { target: [1.9, 1.5, 0.7], normal: [0.15, 0.12, 1], width: 1.9, height: 1.1 },
 }
 
 /** Overview of the whole room. */

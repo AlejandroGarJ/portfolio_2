@@ -73,19 +73,22 @@ export function ProjectsScreen({ lang }: { lang: Lang }) {
   )
 }
 
-/** Experience as one note per job pinned to the corkboard, CV style. */
+/** Experience pinned to the corkboard, CV style: one note per project (or per job). */
 export function CorkNotes({ lang }: { lang: Lang }) {
+  const notes = experience.flatMap((j) =>
+    j.projects?.length
+      ? j.projects.map((p) => ({ date: p.period[lang], role: j.role[lang], where: `${j.company} · ${p.name}`, text: p.summary[lang] }))
+      : [{ date: j.period[lang], role: j.role[lang], where: `${j.company} · ${j.place[lang]}`, text: j.summary[lang] }],
+  )
   return (
-    <div className="cork">
-      {experience.map((j, i) => (
-        <div key={j.company} className={`note ${i === 0 ? 'dark' : 'white'}`} style={{ transform: `rotate(${i % 2 ? 1.2 : -1}deg)` }}>
+    <div className="cork" style={{ gridTemplateColumns: `repeat(${notes.length}, 1fr)` }}>
+      {notes.map((n, i) => (
+        <div key={i} className={`note ${['dark', 'white', 'cream'][i % 3]}`} style={{ transform: `rotate(${[-1, 1.2, -0.6][i % 3]}deg)` }}>
           <span className="pin" />
-          <span className="note-date">{j.period[lang]}</span>
-          <strong>{j.role[lang]}</strong>
-          <span className="note-company">
-            {j.company} · {j.place[lang]}
-          </span>
-          <p>{j.summary[lang]}</p>
+          <span className="note-date">{n.date}</span>
+          <strong>{n.role}</strong>
+          <span className="note-company">{n.where}</span>
+          <p>{n.text}</p>
         </div>
       ))}
     </div>
@@ -105,17 +108,16 @@ export function Diploma({ lang, index }: { lang: Lang; index: number }) {
   )
 }
 
-/** About me + stack, as a poster on the wall. */
-export function AboutPoster({ lang }: { lang: Lang }) {
+/** About me + stack, said by my avatar in a speech bubble. */
+export function AboutSpeech({ lang }: { lang: Lang }) {
   const t = ui[lang]
   return (
-    <div className="poster">
-      <h2>{t.sections.about}</h2>
+    <div className="about-speech">
       {about[lang].map((p, i) => (
         <p key={i}>{p}</p>
       ))}
       <h3>{t.skills}</h3>
-      <div className="poster-skills">
+      <div className="about-skills">
         {Object.entries(skills).map(([group, items]) => (
           <div key={group}>
             <b>{group}</b>

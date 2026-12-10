@@ -6,7 +6,7 @@ import { Avatar } from './Avatar'
 import { Interactive } from './Interactive'
 import type { Focus } from './focus'
 import { Surface } from './Surface'
-import { AboutPoster, CorkNotes, Diploma, ProjectsScreen } from './surfaces'
+import { AboutSpeech, CorkNotes, Diploma, ProjectsScreen } from './surfaces'
 import { ParrotCage } from './Parrot'
 import { Chat } from '../ui/Chat'
 import { ui, type Lang } from '../content'
@@ -58,7 +58,7 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
         <Monitor lang={lang} showContent={show('projects')} />
       </Interactive>
 
-      {/* Me, typing → about me (shown on the poster). Turns around when you hover. */}
+      {/* Me, typing → about me: I turn around and tell you in a speech bubble */}
       <Chair />
       <Interactive
         label={labels.about}
@@ -70,8 +70,15 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
         onSelect={() => onSelect('about')}
         onHoverChange={setAvatarHover}
       >
-        <Avatar attentive={avatarHover && !focus} />
+        <Avatar attentive={(avatarHover && !focus) || focus === 'about'} talking={focus === 'about'} />
       </Interactive>
+      {show('about') && (
+        <Html position={[-1.45, 1.42, -0.2]} zIndexRange={[5, 0]} className="bubble-anchor">
+          <div className="speech speech-right" onPointerDown={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()}>
+            <AboutSpeech lang={lang} />
+          </div>
+        </Html>
+      )}
 
       {/* Bookshelf → education, on diplomas standing on the shelves */}
       <Interactive
@@ -97,23 +104,12 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
         <Corkboard lang={lang} showContent={show('experience')} />
       </Interactive>
 
-      {/* Poster → about me, written on it */}
-      <Interactive
-        label={labels.about}
-        position={[-2.98, 1.75, -2.1]}
-        rotation={[0, Math.PI / 2, 0]}
-        markerOffset={[0, 0.85, 0.1]}
-        active={focus === 'about'}
-        disabled={locked}
-        onSelect={() => onSelect('about')}
-      >
-        <Poster lang={lang} showContent={show('about')} />
-      </Interactive>
+      <Poster />
 
       {/* Byte the parrot → chat */}
       <Interactive
         label={labels.chat}
-        position={[2.3, 0, -1.25]}
+        position={[2.35, 0, 0.7]}
         markerOffset={[0, 1.95, 0]}
         active={focus === 'chat'}
         disabled={locked}
@@ -122,7 +118,7 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
         <ParrotCage talking={focus === 'chat'} />
       </Interactive>
       {show('chat') && (
-        <Html position={[1.95, 1.5, -1.25]} zIndexRange={[5, 0]} className="bubble-anchor">
+        <Html position={[2.0, 1.5, 0.7]} zIndexRange={[5, 0]} className="bubble-anchor">
           <div className="speech" onPointerDown={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()}>
             <div className="speech-head">{ui[lang].parrotName}</div>
             <Chat lang={lang} />
@@ -494,26 +490,19 @@ function Plant({ position }: { position: [number, number, number] }) {
   )
 }
 
-function Poster({ lang, showContent }: { lang: Lang; showContent: boolean }) {
+function Poster() {
   return (
-    <group>
-      <Block size={[1.26, 1.5, 0.03]} color={BLACK} />
+    <group position={[-2.98, 1.75, -2.1]} rotation={[0, Math.PI / 2, 0]}>
+      <Block size={[1.0, 1.25, 0.03]} color={BLACK} />
       <mesh position={[0, 0, 0.017]}>
-        <planeGeometry args={[1.18, 1.42]} />
+        <planeGeometry args={[0.92, 1.17]} />
         <meshStandardMaterial color="#111" />
       </mesh>
-      {!showContent && (
-        <group>
-          {/* Abstract rugby posts in green while nobody is reading it */}
-          <Block size={[0.04, 0.8, 0.01]} position={[-0.18, 0.1, 0.025]} color={GREEN} />
-          <Block size={[0.04, 0.8, 0.01]} position={[0.18, 0.1, 0.025]} color={GREEN} />
-          <Block size={[0.4, 0.04, 0.01]} position={[0, -0.1, 0.025]} color={GREEN} />
-          <Block size={[0.6, 0.03, 0.01]} position={[0, -0.5, 0.025]} color="#ffffff" />
-        </group>
-      )}
-      <Surface position={[0, 0, 0.02]} width={1180} height={1420} visible={showContent}>
-        <AboutPoster lang={lang} />
-      </Surface>
+      {/* Abstract rugby posts in green */}
+      <Block size={[0.035, 0.65, 0.01]} position={[-0.15, 0.08, 0.025]} color={GREEN} />
+      <Block size={[0.035, 0.65, 0.01]} position={[0.15, 0.08, 0.025]} color={GREEN} />
+      <Block size={[0.33, 0.035, 0.01]} position={[0, -0.08, 0.025]} color={GREEN} />
+      <Block size={[0.5, 0.025, 0.01]} position={[0, -0.42, 0.025]} color="#ffffff" />
     </group>
   )
 }

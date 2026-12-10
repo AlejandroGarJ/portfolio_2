@@ -7,7 +7,7 @@ My portfolio as a small 3D room. I'm sitting at my desk, and each object holds a
 | Monitor | Projects, as a little app with live demos and code links |
 | Corkboard | Experience, as pinned notes |
 | Bookshelf | Education, as diplomas on the shelves |
-| Me at the desk (or the poster) | About me + stack, on the wall poster |
+| Me at the desk | About me + stack: I turn around and tell you in a speech bubble |
 | Byte, the parrot in the cage | Chat: he only repeats what I taught him about me |
 
 There is also a **simple view** (plain page, no 3D) that loads by default on phones, on browsers without WebGL, and with `?view=simple`. `?lang=es|en` picks the language.

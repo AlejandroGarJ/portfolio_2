@@ -22,6 +22,8 @@ export interface Job {
   place: Record<Lang, string>
   /** One or two lines, CV style: what's shown on the corkboard. */
   summary: Record<Lang, string>
+  /** Projects inside the job: each gets its own note on the corkboard. */
+  projects?: { name: string; period: Record<Lang, string>; summary: Record<Lang, string> }[]
   points: Record<Lang, string[]>
 }
 
@@ -64,23 +66,41 @@ export const experience: Job[] = [
     period: { es: 'Dic 2024 – actualidad', en: 'Dec 2024 – present' },
     place: { es: 'Remoto', en: 'Remote' },
     summary: {
-      es: 'Ingeniería de software de Arbomap, una app de gestión urbana: Angular, NestJS y datos geoespaciales, incluido su asistente con IA que pasa lenguaje natural a SQL. Antes migré de AngularJS a Angular una app enterprise de seguros.',
-      en: 'Software engineering on Arbomap, an urban management app: Angular, NestJS and geospatial data, including its AI assistant that turns natural language into SQL. Before that, I migrated an enterprise insurance app from AngularJS to Angular.',
+      es: 'Ingeniería de software de Arbomap, una app de gestión urbana: Angular, NestJS y datos geoespaciales, incluido su asistente con IA que pasa lenguaje natural a SQL. Antes, en Telefónica Seguros, migré una app enterprise de AngularJS a Angular.',
+      en: 'Software engineering on Arbomap, an urban management app: Angular, NestJS and geospatial data, including its AI assistant that turns natural language into SQL. Before that, at Telefónica Seguros, I migrated an enterprise app from AngularJS to Angular.',
     },
+    projects: [
+      {
+        name: 'Arbomap (Tecnigral)',
+        period: { es: 'Mar 2025 – actualidad', en: 'Mar 2025 – present' },
+        summary: {
+          es: 'Ingeniería de software de Arbomap, una app de gestión urbana: funcionalidades de principio a fin en Angular, NestJS + MongoDB y datos geoespaciales, incluido su asistente con IA que pasa lenguaje natural a SQL.',
+          en: 'Software engineering on Arbomap, an urban management app: end-to-end features with Angular, NestJS + MongoDB and geospatial data, including its AI assistant that turns natural language into SQL.',
+        },
+      },
+      {
+        name: 'Telefónica Seguros',
+        period: { es: 'Dic 2024 – mar 2025', en: 'Dec 2024 – Mar 2025' },
+        summary: {
+          es: 'Migré por iniciativa propia el núcleo de una aplicación enterprise crítica de AngularJS a Angular moderno, eliminando deuda técnica. Servicios en Java EE y SQL.',
+          en: 'On my own initiative, migrated the core of a business-critical enterprise app from AngularJS to modern Angular, removing technical debt. Java EE and SQL services.',
+        },
+      },
+    ],
     points: {
       es: [
-        'Ingeniería de software en Arbomap, una aplicación de gestión urbana. Desarrollo funcionalidades de principio a fin en Angular y TypeScript, con backend NestJS + MongoDB y datos geoespaciales.',
+        'Ingeniería de software en Arbomap (cliente: Tecnigral), una aplicación de gestión urbana. Desarrollo funcionalidades de principio a fin en Angular y TypeScript, con backend NestJS + MongoDB y datos geoespaciales.',
         'El asistente conversacional con IA de Arbomap, que traduce lenguaje natural a consultas de base de datos (NL-to-SQL), es una parte del producto en la que también participo.',
         'Desarrollo spec-driven con IA: uso Claude para generar, revisar y validar código y tests contra la especificación.',
         'Interfaces complejas: visualización de datos y formularios dinámicos de evaluación de riesgos. CI/CD, Git y Docker.',
-        'Antes, en una aplicación crítica del sector seguros, migré por iniciativa propia su núcleo de AngularJS a Angular moderno, eliminando deuda técnica heredada. Servicios en Java EE y SQL.',
+        'Antes, en Telefónica Seguros (aplicación enterprise crítica), migré por iniciativa propia su núcleo de AngularJS a Angular moderno, eliminando deuda técnica heredada. Servicios en Java EE y SQL.',
       ],
       en: [
-        "Software engineering on Arbomap, an urban management application. I build features end to end in Angular and TypeScript, with a NestJS + MongoDB backend and geospatial data.",
+        "Software engineering on Arbomap (client: Tecnigral), an urban management application. I build features end to end in Angular and TypeScript, with a NestJS + MongoDB backend and geospatial data.",
         "Arbomap's AI conversational assistant, which translates natural language into database queries (NL-to-SQL), is one part of the product that I also work on.",
         'AI spec-driven development: I use Claude to generate, review and validate code and tests against the specification.',
         'Complex UIs: data visualisation and dynamic risk-assessment forms. CI/CD, Git and Docker.',
-        'Before that, on a business-critical insurance application, I migrated its core from AngularJS to modern Angular on my own initiative, removing legacy technical debt. Java EE and SQL services.',
+        'Before that, at Telefónica Seguros (a business-critical enterprise app), I migrated its core from AngularJS to modern Angular on my own initiative, removing legacy technical debt. Java EE and SQL services.',
       ],
     },
   },
