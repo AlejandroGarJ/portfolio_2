@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import * as THREE from 'three'
@@ -18,6 +18,7 @@ export function Interactive({
   onSelect,
   onHoverChange,
   active,
+  disabled = false,
   children,
 }: {
   label: string
@@ -27,6 +28,7 @@ export function Interactive({
   onSelect: () => void
   onHoverChange?: (hovered: boolean) => void
   active: boolean
+  disabled?: boolean
   children: ReactNode
 }) {
   const [hovered, setHovered] = useState(false)
@@ -43,11 +45,21 @@ export function Interactive({
       const t = clock.elapsedTime
       marker.current.position.y = markerOffset[1] + Math.sin(t * 2.2 + position![0]) * 0.03
       const m = marker.current.material as THREE.MeshBasicMaterial
-      m.opacity = active || hovered ? 0 : 0.65 + Math.sin(t * 3) * 0.25
+      m.opacity = active || hovered || disabled ? 0 : 0.65 + Math.sin(t * 3) * 0.25
     }
   })
 
+  // Drop any hover state when the object gets locked.
+  useEffect(() => {
+    if (disabled && hovered) {
+      setHovered(false)
+      onHoverChange?.(false)
+      document.body.style.cursor = ''
+    }
+  }, [disabled, hovered, onHoverChange])
+
   const setHover = (h: boolean) => {
+    if (h && disabled) return
     setHovered(h)
     onHoverChange?.(h)
     document.body.style.cursor = h ? 'pointer' : ''
@@ -64,6 +76,7 @@ export function Interactive({
         onPointerOut={() => setHover(false)}
         onClick={(e) => {
           e.stopPropagation()
+          if (disabled) return
           setHover(false)
           onSelect()
         }}

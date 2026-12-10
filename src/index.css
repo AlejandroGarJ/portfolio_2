@@ -148,7 +148,7 @@ p { line-height: 1.55; }
 }
 
 /* ---------- Content drawn on the room's surfaces (1px = 1mm) ---------- */
-.surface { overflow: hidden; animation: surface-in .45s ease-out; user-select: text; }
+.surface { overflow: hidden; animation: surface-in .2s ease-out; user-select: text; }
 @keyframes surface-in { from { opacity: 0; } }
 .back-btn {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 12;
@@ -185,16 +185,18 @@ p { line-height: 1.55; }
 .screen-links a:hover { border-color: var(--green); }
 
 /* Corkboard: experience notes */
-.cork { height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 24px 20px; padding: 26px; }
-.note { position: relative; padding: 34px 22px 18px; box-shadow: 0 8px 14px #0005; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px; }
-.note p { margin: 0; font-size: 26px; line-height: 1.4; }
-.note strong { font-size: 34px; line-height: 1.2; }
-.note-sub { font-size: 25px; line-height: 1.45; white-space: pre-line; opacity: .8; }
+.cork { height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 70px; padding: 90px 80px; align-items: start; }
+.note { position: relative; padding: 56px 44px 44px; box-shadow: 0 10px 18px #0005; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 14px; }
+.note p { margin: 10px 0 0; font-size: 31px; line-height: 1.45; }
+.note strong { font-size: 46px; line-height: 1.15; }
+.note-date { font-size: 27px; font-weight: 700; color: #17603a; text-transform: uppercase; letter-spacing: .04em; }
+.note-company { font-size: 31px; opacity: .8; }
+.note.dark .note-date { color: var(--green); }
 .note.white { background: #fff; color: #222; }
 .note.cream { background: #f4f1e8; color: #222; }
 .note.green { background: var(--green); color: #06140c; }
 .note.dark { background: #161616; color: #fff; }
-.note.dark strong { color: var(--green); }
+.note.dark strong { color: #fff; }
 .pin { position: absolute; top: 10px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #e94c4c; box-shadow: 0 3px 4px #0006; }
 .note.dark .pin, .note.cream .pin { background: var(--green); }
 
@@ -228,3 +230,12 @@ p { line-height: 1.55; }
 .speech-head { font-weight: 800; font-size: 15px; color: #17603a; }
 .speech .chat { min-height: 0; }
 .speech .chat-log { min-height: 0; }
+
+/* Shown while the camera flies to an object */
+.focus-loader {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 12; pointer-events: none;
+  display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px;
+  background: #0b0d0cd9; color: #fff; font-size: 14px; font-weight: 600; backdrop-filter: blur(6px);
+  animation: surface-in .2s ease-out;
+}
+.focus-loader .spinner { width: 18px; height: 18px; border-width: 2px; }

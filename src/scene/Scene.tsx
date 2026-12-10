@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
@@ -13,10 +13,20 @@ interface Props {
   labels: Record<Focus, string>
   onSelect: (f: Focus) => void
   onReady: () => void
+  /** Called with the focused object once the camera is there (null while flying or at home). */
+  onArrive: (f: Focus | null) => void
 }
 
 export function Scene(props: Props) {
-  const [arrived, setArrived] = useState<Focus | null>(null)
+  const [arrived, setArrivedState] = useState<Focus | null>(null)
+  const { onArrive } = props
+  const setArrived = useCallback(
+    (f: Focus | null) => {
+      setArrivedState(f)
+      onArrive(f)
+    },
+    [onArrive],
+  )
   return (
     <Canvas
       shadows

@@ -73,30 +73,19 @@ export function ProjectsScreen({ lang }: { lang: Lang }) {
   )
 }
 
-const tilt = [-1.6, 1.2, -0.8, 1.8, -1.2, 0.9, -1.8, 1.4]
-const noteColor = ['dark', 'white', 'green', 'white', 'cream', 'white', 'dark', 'cream']
-
-/** Experience as notes pinned to the corkboard. */
+/** Experience as one note per job pinned to the corkboard, CV style. */
 export function CorkNotes({ lang }: { lang: Lang }) {
-  const notes: { kind: 'title' | 'point'; title?: string; sub?: string; text?: string }[] = []
-  for (const j of experience) {
-    notes.push({ kind: 'title', title: j.role[lang], sub: `${j.company}\n${j.period[lang]} · ${j.place[lang]}` })
-    if (j.points[lang].length > 2) j.points[lang].forEach((text) => notes.push({ kind: 'point', text }))
-    else notes.push({ kind: 'point', text: j.points[lang].join('\n\n') })
-  }
   return (
     <div className="cork">
-      {notes.map((n, i) => (
-        <div key={i} className={`note ${noteColor[i % noteColor.length]}`} style={{ transform: `rotate(${tilt[i % tilt.length]}deg)` }}>
+      {experience.map((j, i) => (
+        <div key={j.company} className={`note ${i === 0 ? 'dark' : 'white'}`} style={{ transform: `rotate(${i % 2 ? 1.2 : -1}deg)` }}>
           <span className="pin" />
-          {n.kind === 'title' ? (
-            <>
-              <strong>{n.title}</strong>
-              <span className="note-sub">{n.sub}</span>
-            </>
-          ) : (
-            <p>{n.text}</p>
-          )}
+          <span className="note-date">{j.period[lang]}</span>
+          <strong>{j.role[lang]}</strong>
+          <span className="note-company">
+            {j.company} · {j.place[lang]}
+          </span>
+          <p>{j.summary[lang]}</p>
         </div>
       ))}
     </div>

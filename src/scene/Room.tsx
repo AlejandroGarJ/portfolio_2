@@ -28,6 +28,8 @@ interface Props {
 export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
   const [avatarHover, setAvatarHover] = useState(false)
   const show = (f: Focus) => arrived === f && focus === f
+  // While reading something or talking to Byte, the other objects don't react.
+  const locked = focus !== null
   return (
     <group>
       <Shell />
@@ -50,24 +52,26 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
         rotation={[0, Math.PI / 2, 0]}
         markerOffset={[0, 0.95, 0]}
         active={focus === 'projects'}
+        disabled={locked}
         onSelect={() => onSelect('projects')}
       >
         <Monitor lang={lang} showContent={show('projects')} />
       </Interactive>
 
-      {/* Me, typing. Turns around when you hover. */}
+      {/* Me, typing → about me (shown on the poster). Turns around when you hover. */}
       <Chair />
-      <group
+      <Interactive
+        label={labels.about}
         position={[-1.62, 0, -0.3]}
         rotation={[0, Math.PI / 2, 0]}
-        onPointerOver={(e) => {
-          e.stopPropagation()
-          setAvatarHover(true)
-        }}
-        onPointerOut={() => setAvatarHover(false)}
+        markerOffset={[0, 1.65, 0]}
+        active={focus === 'about'}
+        disabled={locked}
+        onSelect={() => onSelect('about')}
+        onHoverChange={setAvatarHover}
       >
         <Avatar attentive={avatarHover && !focus} />
-      </group>
+      </Interactive>
 
       {/* Bookshelf → education, on diplomas standing on the shelves */}
       <Interactive
@@ -75,6 +79,7 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
         position={[-0.55, 0, -2.78]}
         markerOffset={[0, 2.3, 0]}
         active={focus === 'education'}
+        disabled={locked}
         onSelect={() => onSelect('education')}
       >
         <Bookshelf lang={lang} showContent={show('education')} />
@@ -86,27 +91,20 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
         position={[1.45, 1.65, -2.96]}
         markerOffset={[0, 0.72, 0.1]}
         active={focus === 'experience'}
+        disabled={locked}
         onSelect={() => onSelect('experience')}
       >
         <Corkboard lang={lang} showContent={show('experience')} />
       </Interactive>
 
-      {/* Rugby ball and the poster → about me, written on the poster */}
-      <Interactive
-        label={labels.about}
-        position={[1.35, 0, 0.55]}
-        markerOffset={[0, 0.95, 0]}
-        active={focus === 'about'}
-        onSelect={() => onSelect('about')}
-      >
-        <RugbyBall />
-      </Interactive>
+      {/* Poster → about me, written on it */}
       <Interactive
         label={labels.about}
         position={[-2.98, 1.75, -2.1]}
         rotation={[0, Math.PI / 2, 0]}
         markerOffset={[0, 0.85, 0.1]}
         active={focus === 'about'}
+        disabled={locked}
         onSelect={() => onSelect('about')}
       >
         <Poster lang={lang} showContent={show('about')} />
@@ -118,6 +116,7 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
         position={[2.3, 0, -1.25]}
         markerOffset={[0, 1.95, 0]}
         active={focus === 'chat'}
+        disabled={locked}
         onSelect={() => onSelect('chat')}
       >
         <ParrotCage talking={focus === 'chat'} />
@@ -465,43 +464,6 @@ function Corkboard({ lang, showContent }: { lang: Lang; showContent: boolean }) 
       <Surface position={[0, 0, 0.03]} width={1620} height={980} visible={showContent}>
         <CorkNotes lang={lang} />
       </Surface>
-    </group>
-  )
-}
-
-function RugbyBall() {
-  return (
-    <group>
-      {/* Stand */}
-      <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.2, 0.24, 0.5, 24]} />
-        <meshStandardMaterial color={BLACK} roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 0.505, 0]}>
-        <cylinderGeometry args={[0.2, 0.2, 0.01, 24]} />
-        <meshStandardMaterial color={GREEN} />
-      </mesh>
-      {/* Ball: stretched sphere lying sideways, with stripes and stitching */}
-      <group position={[0, 0.66, 0]} rotation={[0, 0.75, 0.3]}>
-        <mesh scale={[0.25, 0.15, 0.15]} castShadow>
-          <sphereGeometry args={[1, 32, 24]} />
-          <meshStandardMaterial color="#ffffff" roughness={0.6} />
-        </mesh>
-        {[-0.11, 0.11].map((x) => (
-          <mesh key={x} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} scale={[1, 1, 1]}>
-            <cylinderGeometry args={[0.137, 0.137, 0.035, 32, 1, true]} />
-            <meshStandardMaterial color={GREEN} roughness={0.6} side={THREE.DoubleSide} />
-          </mesh>
-        ))}
-        {Array.from({ length: 6 }, (_, i) => (
-          <Block key={i} size={[0.008, 0.006, 0.035]} position={[-0.06 + i * 0.024, 0.15, 0]} color={BLACK} />
-        ))}
-      </group>
-      {/* Folded black jersey with a green stripe */}
-      <group position={[0.42, 0.03, 0.1]} rotation={[0, -0.3, 0]}>
-        <Block size={[0.4, 0.06, 0.32]} color={BLACK} />
-        <Block size={[0.4, 0.062, 0.05]} position={[0, 0, 0.04]} color={GREEN} />
-      </group>
     </group>
   )
 }

@@ -35,6 +35,7 @@ export default function App() {
   const [view, setView] = useState<'3d' | 'simple'>(() => initialView(webgl))
   const [focus, setFocus] = useState<Focus | null>(null)
   const [ready, setReady] = useState(false)
+  const [arrived, setArrived] = useState<Focus | null>(null)
   const t = ui[lang]
 
   useEffect(() => {
@@ -92,7 +93,14 @@ export default function App() {
         <>
           <div className="stage">
             <Suspense fallback={null}>
-              <Scene lang={lang} focus={focus} labels={labels} onSelect={setFocus} onReady={() => setReady(true)} />
+              <Scene
+                lang={lang}
+                focus={focus}
+                labels={labels}
+                onSelect={setFocus}
+                onReady={() => setReady(true)}
+                onArrive={setArrived}
+              />
             </Suspense>
           </div>
           {!ready && (
@@ -112,6 +120,12 @@ export default function App() {
               ))}
             </div>
           </nav>
+          {focus && arrived !== focus && (
+            <div className="focus-loader" role="status">
+              <span className="spinner" />
+              {t.opening}
+            </div>
+          )}
           {focus && (
             <button className="btn back-btn" onClick={close}>
               ← {t.back}

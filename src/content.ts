@@ -20,6 +20,8 @@ export interface Job {
   company: string
   period: Record<Lang, string>
   place: Record<Lang, string>
+  /** One or two lines, CV style: what's shown on the corkboard. */
+  summary: Record<Lang, string>
   points: Record<Lang, string[]>
 }
 
@@ -61,6 +63,10 @@ export const experience: Job[] = [
     company: 'Automática Intelligence',
     period: { es: 'Dic 2024 – actualidad', en: 'Dec 2024 – present' },
     place: { es: 'Remoto', en: 'Remote' },
+    summary: {
+      es: 'Frontend en Angular y TypeScript para una plataforma geoespacial y una app enterprise de seguros, que migré de AngularJS. Participo en un asistente NL-to-SQL y desarrollo spec-driven con IA (Claude).',
+      en: 'Angular and TypeScript frontend for a geospatial platform and an enterprise insurance app, which I migrated from AngularJS. I contribute to an NL-to-SQL assistant and do AI spec-driven development (Claude).',
+    },
     points: {
       es: [
         'Participación en un asistente conversacional que traduce lenguaje natural a consultas de base de datos (NL-to-SQL).',
@@ -83,6 +89,10 @@ export const experience: Job[] = [
     company: 'Ezzing Solar',
     period: { es: 'Abr 2024 – Jun 2024', en: 'Apr 2024 – Jun 2024' },
     place: { es: 'Madrid (híbrido)', en: 'Madrid (hybrid)' },
+    summary: {
+      es: 'Funcionalidades en producción del producto principal con Angular, Redux y GraphQL. Contribuí a reducir los tiempos de carga un 25 %.',
+      en: 'Production features for the core product with Angular, Redux and GraphQL. Helped cut load times by 25%.',
+    },
     points: {
       es: [
         'Funcionalidades en producción en el producto principal con Angular, Redux, GraphQL, Pug y SASS.',
@@ -203,6 +213,7 @@ export const ui = {
     skills: 'Stack',
     webglMissing: 'Tu navegador no soporta WebGL, así que te muestro la vista simple.',
     back: 'Volver a la habitación',
+    opening: 'Cargando…',
     details: 'Ver más',
     backToList: '← Proyectos',
     projectsPath: '~/proyectos',
@@ -230,6 +241,7 @@ export const ui = {
     skills: 'Stack',
     webglMissing: "Your browser doesn't support WebGL, so here's the simple view.",
     back: 'Back to the room',
+    opening: 'Loading…',
     details: 'More',
     backToList: '← Projects',
     projectsPath: '~/projects',
