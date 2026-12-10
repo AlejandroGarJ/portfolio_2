@@ -91,7 +91,13 @@ export default function App() {
         <SimpleView lang={lang} />
       ) : (
         <>
-          <div className="stage">
+          <div
+            className="stage"
+            // With something open, a click anywhere on the room (not on the open content) goes back.
+            onClick={(e) => {
+              if (focus && e.target instanceof HTMLCanvasElement) close()
+            }}
+          >
             <Suspense fallback={null}>
               <Scene
                 lang={lang}

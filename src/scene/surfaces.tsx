@@ -73,17 +73,17 @@ export function ProjectsScreen({ lang }: { lang: Lang }) {
   )
 }
 
-/** Experience pinned to the corkboard, CV style: one note per project (or per job). */
+/** Experience pinned to the corkboard, CV style: one note per project (or per job), in chronological order. */
 export function CorkNotes({ lang }: { lang: Lang }) {
   const notes = experience.flatMap((j) =>
     j.projects?.length
       ? j.projects.map((p) => ({ date: p.period[lang], role: j.role[lang], where: `${j.company} · ${p.name}`, text: p.summary[lang] }))
       : [{ date: j.period[lang], role: j.role[lang], where: `${j.company} · ${j.place[lang]}`, text: j.summary[lang] }],
-  )
+  ).reverse() // content lists newest first; the board reads oldest → newest, left to right
   return (
     <div className="cork" style={{ gridTemplateColumns: `repeat(${notes.length}, 1fr)` }}>
       {notes.map((n, i) => (
-        <div key={i} className={`note ${['dark', 'white', 'cream'][i % 3]}`} style={{ transform: `rotate(${[-1, 1.2, -0.6][i % 3]}deg)` }}>
+        <div key={i} className={`note ${i === notes.length - 1 ? 'dark' : ['cream', 'white'][i % 2]}`} style={{ transform: `rotate(${[-1, 1.2, -0.6][i % 3]}deg)` }}>
           <span className="pin" />
           <span className="note-date">{n.date}</span>
           <strong>{n.role}</strong>
