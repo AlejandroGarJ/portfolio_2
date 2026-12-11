@@ -4,14 +4,20 @@ import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 
 type V3 = [number, number, number]
+type Lit = THREE.MeshStandardMaterial & { userData: { baseEmissive?: THREE.Color; baseIntensity?: number } }
+
+const GLOW = new THREE.Color('#32c870')
 
 /**
- * Wraps a group of meshes so the whole group reacts as one object:
- * hover → slight lift + label, click → onSelect. A small pulsing green dot
- * floats above it so visitors know it can be clicked.
+ * Wraps a group of meshes so the whole group reacts as one object.
+ * - A label with an icon and a pulsing dot always floats above it, so it is
+ *   obvious that it can be clicked (the label is clickable too).
+ * - Hover: the object glows green, lifts slightly and the label grows.
+ * - Click: onSelect. While something is open (disabled) none of this shows.
  */
 export function Interactive({
   label,
+  icon,
   position,
   rotation,
   markerOffset = [0, 0.5, 0],
@@ -22,6 +28,7 @@ export function Interactive({
   children,
 }: {
   label: string
+  icon: string
   position?: V3
   rotation?: V3
   markerOffset?: V3
@@ -33,21 +40,7 @@ export function Interactive({
 }) {
   const [hovered, setHovered] = useState(false)
   const inner = useRef<THREE.Group>(null)
-  const marker = useRef<THREE.Mesh>(null)
-
-  useFrame(({ clock }, delta) => {
-    const lift = hovered ? 1.04 : 1
-    if (inner.current) {
-      const s = THREE.MathUtils.damp(inner.current.scale.x, lift, 10, delta)
-      inner.current.scale.setScalar(s)
-    }
-    if (marker.current) {
-      const t = clock.elapsedTime
-      marker.current.position.y = markerOffset[1] + Math.sin(t * 2.2 + position![0]) * 0.03
-      const m = marker.current.material as THREE.MeshBasicMaterial
-      m.opacity = active || hovered || disabled ? 0 : 0.65 + Math.sin(t * 3) * 0.25
-    }
-  })
+  const glow = useRef(0)
 
   // Drop any hover state when the object gets locked.
   useEffect(() => {
@@ -57,6 +50,27 @@ export function Interactive({
       document.body.style.cursor = ''
     }
   }, [disabled, hovered, onHoverChange])
+
+  useFrame((_, delta) => {
+    const g = inner.current
+    if (!g) return
+    const s = THREE.MathUtils.damp(g.scale.x, hovered ? 1.04 : 1, 10, delta)
+    g.scale.setScalar(s)
+    const target = hovered ? 1 : 0
+    if (Math.abs(glow.current - target) < 0.001) return
+    glow.current = THREE.MathUtils.damp(glow.current, target, 10, delta)
+    g.traverse((o) => {
+      const m = (o as THREE.Mesh).material as Lit | undefined
+      if (!m || !('emissive' in m) || !m.emissive) return
+      if (!m.userData.baseEmissive) {
+        m.userData.baseEmissive = m.emissive.clone()
+        m.userData.baseIntensity = m.emissiveIntensity
+      }
+      const base = m.userData.baseIntensity ?? 1
+      m.emissive.copy(m.userData.baseEmissive).lerp(GLOW, 0.35 * glow.current)
+      m.emissiveIntensity = THREE.MathUtils.lerp(base, Math.max(base, 1), glow.current)
+    })
+  })
 
   const setHover = (h: boolean) => {
     if (h && disabled) return
@@ -83,13 +97,20 @@ export function Interactive({
       >
         {children}
       </group>
-      <mesh ref={marker} position={markerOffset}>
-        <sphereGeometry args={[0.035, 12, 10]} />
-        <meshBasicMaterial color="#32c870" transparent toneMapped={false} />
-      </mesh>
-      {hovered && !active && (
-        <Html position={markerOffset} center distanceFactor={7} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-          <div className="tag">{label}</div>
+      {!disabled && !active && (
+        <Html position={markerOffset} center zIndexRange={[8, 0]}>
+          <button
+            className={`hotspot ${hovered ? 'hot' : ''}`}
+            onClick={onSelect}
+            onPointerEnter={() => setHover(true)}
+            onPointerLeave={() => setHover(false)}
+          >
+            <span className="hotspot-dot" />
+            <span className="hotspot-icon" aria-hidden>
+              {icon}
+            </span>
+            <span className="hotspot-label">{label}</span>
+          </button>
         </Html>
       )}
     </group>

@@ -48,9 +48,10 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
       {/* Monitor → projects, shown on the screen itself */}
       <Interactive
         label={labels.projects}
+        icon="💻"
         position={[-2.8, 0.775, -0.3]}
         rotation={[0, Math.PI / 2, 0]}
-        markerOffset={[0, 0.95, 0]}
+        markerOffset={[0.1, 1.02, 0]}
         active={focus === 'projects'}
         disabled={locked}
         onSelect={() => onSelect('projects')}
@@ -62,9 +63,10 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
       <Chair />
       <Interactive
         label={labels.about}
+        icon="👋"
         position={[-1.62, 0, -0.3]}
         rotation={[0, Math.PI / 2, 0]}
-        markerOffset={[0, 1.65, 0]}
+        markerOffset={[0, 1.55, -0.15]}
         active={focus === 'about'}
         disabled={locked}
         onSelect={() => onSelect('about')}
@@ -83,6 +85,7 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
       {/* Bookshelf → education, on diplomas standing on the shelves */}
       <Interactive
         label={labels.education}
+        icon="🎓"
         position={[-0.55, 0, -2.78]}
         markerOffset={[0, 2.3, 0]}
         active={focus === 'education'}
@@ -95,6 +98,7 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
       {/* Corkboard → experience, as pinned notes */}
       <Interactive
         label={labels.experience}
+        icon="📌"
         position={[1.45, 1.65, -2.96]}
         markerOffset={[0, 0.72, 0.1]}
         active={focus === 'experience'}
@@ -109,6 +113,7 @@ export function Room({ lang, focus, arrived, labels, onSelect }: Props) {
       {/* Byte the parrot → chat */}
       <Interactive
         label={labels.chat}
+        icon="🦜"
         position={[2.35, 0, 0.7]}
         markerOffset={[0, 1.95, 0]}
         active={focus === 'chat'}
