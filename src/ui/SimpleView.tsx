@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { profile, ui, type Lang } from '../content'
 import { About, ContactLinks, Education, Experience, Projects } from './Sections'
 import { Chat } from './Chat'
@@ -8,10 +9,13 @@ export function SimpleView({ lang }: { lang: Lang }) {
   return (
     <main className="simple">
       <section className="hero">
-        <h1>{profile.name}</h1>
-        <p className="subtitle">{profile.title[lang]}</p>
-        <p className="meta">{profile.location[lang]}</p>
-        <ContactLinks lang={lang} />
+        <Photo />
+        <div>
+          <h1>{profile.name}</h1>
+          <p className="subtitle">{profile.title[lang]}</p>
+          <p className="meta">{profile.location[lang]}</p>
+          <ContactLinks lang={lang} />
+        </div>
       </section>
       <section>
         <h2>{t.sections.projects}</h2>
@@ -35,4 +39,10 @@ export function SimpleView({ lang }: { lang: Lang }) {
       </section>
     </main>
   )
+}
+
+function Photo() {
+  const [failed, setFailed] = useState(false)
+  if (failed) return <div className="photo initials">{profile.initials}</div>
+  return <img className="photo" src={profile.photo} alt={profile.name} width={120} height={120} onError={() => setFailed(true)} />
 }

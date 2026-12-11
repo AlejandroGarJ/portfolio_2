@@ -42,6 +42,9 @@ export const profile = {
   },
   location: { es: 'Madrid, España', en: 'Madrid, Spain' },
   email: 'alejgarciaj@gmail.com',
+  /** Face photo for the simple view (public/foto.jpg). Initials show until it exists. */
+  photo: '/foto.jpg',
+  initials: 'AG',
   github: 'https://github.com/AlejandroGarJ',
   linkedin: 'https://www.linkedin.com/in/alejandro-garc%C3%ADa-jim%C3%A9nez-80550a299',
 }
