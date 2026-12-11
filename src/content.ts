@@ -64,7 +64,7 @@ export const about: Record<Lang, string[]> = {
 
 export const experience: Job[] = [
   {
-    role: { es: 'Software Developer', en: 'Software Developer' },
+    role: { es: 'Software Engineer', en: 'Software Engineer' },
     company: 'Automática Intelligence',
     period: { es: 'Dic 2024 – actualidad', en: 'Dec 2024 – present' },
     place: { es: 'Remoto', en: 'Remote' },

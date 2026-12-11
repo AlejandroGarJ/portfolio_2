@@ -7,7 +7,7 @@ import { Block, Limb } from './parts'
 export const look = {
   skin: '#e0ac86',
   hair: '#2b1d14',
-  beard: true,
+  beard: false,
   glasses: false,
   hoodie: '#111111',
   accent: '#32c870',
